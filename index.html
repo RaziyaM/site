@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>לוח ניהול - דמו RTL</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<!-- Firebase (Compat) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+  // אותם ערכים כמו ב-login.html
+  const firebaseConfig = {
+    apiKey: "AIzaSyDS-U0khcTGvyAtOXqAPfrjeR_Iwa2xYK8",
+    authDomain: "idit-72535.firebaseapp.com",
+    projectId: "idit-72535",
+    appId: "1:251736187707:web:6517ca11b4722e17844d1e",
+  };
+  firebase.initializeApp(firebaseConfig);
+</script>
+
+<!-- הסקריפט הקיים שלך -->
+<script src="app.js"></script>
+
+  <!-- סרגל עליון -->
+  <header class="topbar">
+    <div class="topbar__left">
+      <button id="toggleSidebar" class="topbar__toggle" aria-label="פתח/סגור תפריט">☰</button>
+      <span id="greeting">שלום, משתמש/ת</span>
+    </div>
+    <div class="topbar__right">
+      <span id="datetime">--:-- | -- -- ----</span>
+    </div>
+  </header>
+
+  <!-- סרגל צד (מימין ב-RTL) -->
+  <aside class="sidebar">
+    <div class="sidebar__brand">הלוגו שלי</div>
+    <nav class="sidebar__nav">
+
+      <a class="nav__item active" href="#">לוח מכירות</a>
+      <a class="nav__item" href="#">כרטיס לקוח</a>
+      <a class="nav__item" href="#">דיווחים</a>
+      <a class="nav__item" href="#">עדכון תשלום</a>
+      <a class="nav__item" href="#">הזמנות שלי</a>
+	<a class="nav__item disabled" href="#" aria-disabled="true" title="למנויים בלבד">הגדרות</a>
+
+      <a class="nav__item" href="#">יציאה</a>
+    </nav>
+  </aside>
+
+  <!-- תוכן בדיקה -->
+  <main class="content">
+    <section class="card">
+      <h2 id="contentTitle">בדיקה</h2>
+      <p id="contentText">כאן יופיע התוכן בעתיד. כרגע זו תצוגת בדיקה בלבד.</p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

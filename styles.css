@@ -1,0 +1,172 @@
+:root{
+  --bg: #f5f7fa;           /* רקע כללי בהיר */
+  --panel: #ffffff;        /* כרטיסים */
+  --text: #1a1a1a;         /* טקסט כהה */
+  --muted: #5f6c7b;        /* טקסט משני */
+
+  /* גווני כחול */
+  --brand-900:#0a2a66;     /* כחול כהה מאוד – טופבר */
+  --brand-700:#11408a;     /* כחול בינוני – סרגל צד */
+  --brand-500:#1565c0;     /* כחול ראשי – כפתורים/הדגשות */
+  --brand-200:#e1ecff;     /* כחול בהיר – רקעים רכים */
+
+  /* כפתור לא זמין – “שקיפות אפורה” */
+  --disabled-bg: rgba(255,255,255,.10);
+  --disabled-bg-hover: rgba(255,255,255,.14);
+  --disabled-border: rgba(255,255,255,.18);
+  --disabled-text: rgba(255,255,255,.72);
+
+  --radius: 14px;
+  --sidebar-w: 280px;
+  --topbar-h: 64px;
+}
+
+*{ box-sizing:border-box }
+html,body{ height:100% }
+body{
+  margin:0;
+  font-family: "Rubik", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  direction: rtl; /* RTL גלובלי */
+}
+a{ color:inherit; text-decoration:none }
+
+/* ---------- TOPBAR ---------- */
+.topbar{
+  position: fixed;
+  top:0; inset-inline-start:0; inset-inline-end:0;
+  height: var(--topbar-h);
+  background: var(--brand-900);
+  color: #fff;
+  display:flex; align-items:center; justify-content:space-between;
+  padding-inline: 20px;
+  z-index: 1000;
+}
+.topbar__left, .topbar__right{
+  display:flex; align-items:center; gap:10px;
+}
+#datetime{ opacity:.9; font-variant-numeric: tabular-nums; }
+.topbar__toggle{
+  display:none;
+  background: transparent;
+  border:none;
+  color:#fff;
+  font-size: 22px;
+  cursor:pointer;
+}
+
+/* ---------- SIDEBAR (ימין ב-RTL) ---------- */
+.sidebar{
+  position: fixed;
+  top: var(--topbar-h);
+  inset-inline-start: 0;                 /* צד התחלה = ימין ב-RTL */
+  width: var(--sidebar-w);
+  height: calc(100% - var(--topbar-h));
+  background: var(--brand-700);
+  color:#e5e7eb;
+  padding: 16px 14px;
+  overflow-y: auto;
+  z-index: 900;
+  border-inline-end: 1px solid rgba(255,255,255,.08); /* גבול פנימי (שמאל) */
+}
+.sidebar__brand{
+  font-weight:700;
+  letter-spacing:.5px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  background: rgba(255,255,255,.06);
+  border-radius: 10px;
+  text-align:center;
+}
+.sidebar__nav{
+  display:flex; flex-direction:column; gap:6px;
+}
+
+.nav__item{
+  padding: 12px 14px;
+  border-radius: 10px;
+  color:#e5e7eb;
+  opacity:.95;
+  transition: background .2s ease, transform .05s ease;
+}
+.nav__item:hover{ background: rgba(255,255,255,.08) }
+.nav__item.active{
+  background: var(--brand-500);
+  font-weight:600;
+}
+
+/* ---------- כפתור לא זמין (נראה ככפתור שקוף) ---------- */
+.nav__item.disabled{
+  position: relative;
+  background: var(--disabled-bg);                 /* שכבה שקופה */
+  color: var(--disabled-text);                    /* טקסט דהוי אך קריא */
+  box-shadow: inset 0 0 0 1px var(--disabled-border); /* מסגרת פנימית עדינה */
+  cursor: not-allowed;                            /* נראה לא זמין */
+}
+.nav__item.disabled:hover{
+  background: var(--disabled-bg-hover);           /* מעט בהיר בהובר */
+  transform: none;                                 /* בלי ניתור */
+}
+
+/* טולטיפ “למנויים בלבד” */
+.nav__item.disabled::before{
+  content: "למנויים בלבד";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  inset-inline-end: calc(100% + 8px); /* שמאלה ב-RTL */
+  background: rgba(17,17,17,.92);
+  color: #fff;
+  font-size: 12px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  box-shadow: 0 6px 16px rgba(0,0,0,.2);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s ease;
+  z-index: 2;
+}
+.nav__item.disabled:hover::before,
+.nav__item.disabled:focus-visible::before,
+.nav__item.disabled.show-tip::before{
+  opacity: 1;
+}
+
+/* ---------- CONTENT LAYOUT ---------- */
+.content{
+  padding-top: calc(var(--topbar-h) + 24px);
+  padding-inline: 24px;
+  padding-bottom: 40px;
+  max-width: 1100px;
+  margin: 0 auto;
+
+  /* להשאיר מקום לסרגל שמימין (inline-start) */
+  margin-inline-start: calc(var(--sidebar-w) + 24px);
+  margin-inline-end: 24px;
+}
+.card{
+  background: var(--panel);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: 0 10px 24px rgba(0,0,0,.06);
+}
+
+/* ---------- מובייל ---------- */
+@media (max-width: 900px){
+  :root{ --sidebar-w: 260px }
+
+  .topbar__toggle{ display:inline-block }
+
+  /* אין מרווח לתוכן כשהסרגל נסגר למובייל */
+  .content{ margin-inline-start: 0 }
+
+  .sidebar{
+    transform: translateX(100%); /* מסתתר ימינה מחוץ למסך ב-RTL */
+    transition: transform .25s ease;
+  }
+  .sidebar.open{
+    transform: translateX(0);
+  }
+}

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>כניסה למערכת</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Firebase (Compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+  <!-- ליטוש עמוד התחברות + מודאל -->
+  <style>
+    .auth-wrap{ min-height:100dvh; display:grid; place-content:center; padding:24px; background:var(--bg); }
+    .auth-card{ width:min(92vw,420px); padding:24px; border-radius:var(--radius); background:var(--panel); box-shadow:0 12px 28px rgba(0,0,0,.08); }
+    .auth-title{ margin:0 0 14px; }
+    .auth-desc{ margin:0 0 18px; color:var(--muted); font-size:14px; }
+    .field{ display:grid; gap:6px; margin-bottom:12px; }
+    .field input{ width:100%; padding:12px 14px; border-radius:10px; border:1px solid #d1d5db; background:#fff; font-size:16px; }
+    .actions{ display:flex; gap:10px; align-items:center; margin-top:8px; }
+    .btn{ display:inline-block; padding:12px 16px; border-radius:10px; border:0; cursor:pointer; font-weight:600; }
+    .btn-primary{ background:var(--brand-500); color:#fff; }
+    .btn-primary:disabled{ opacity:.6; cursor:not-allowed; }
+    .btn-ghost{ background:transparent; color:var(--brand-500); border:1px solid var(--brand-500); text-decoration:none; }
+    .helper-row{ display:flex; justify-content:space-between; align-items:center; margin-top:8px; font-size:13px; }
+    .link-muted{ color:var(--muted); text-decoration:underline; cursor:pointer; }
+
+    #err{ color:#b91c1c; min-height:1em; margin:6px 0 0; }
+    #ok{ color:#166534; min-height:1em; margin:6px 0 0; }
+
+    /* מודאל שכחתי סיסמה */
+    .modal-backdrop{ position:fixed; inset:0; background:rgba(0,0,0,.4); display:none; place-items:center; z-index:1500; }
+    .modal-backdrop[aria-hidden="false"]{ display:grid; }
+    .modal{ width:min(92vw,420px); background:var(--panel); border-radius:var(--radius); padding:20px; box-shadow:0 16px 36px rgba(0,0,0,.2); }
+    .modal h3{ margin:0 0 10px; }
+    .modal .row{ display:grid; gap:8px; margin:10px 0; }
+    .modal input{ padding:10px 12px; border:1px solid #d1d5db; border-radius:10px; }
+    .modal .modal-actions{ display:flex; gap:10px; justify-content:flex-start; margin-top:10px; }
+    .btn-light{ background:#eef2f7; color:#111; border:1px solid #d1d5db; }
+    .close-x{ background:transparent; border:0; font-size:20px; line-height:1; cursor:pointer; float:inline-start; }
+  </style>
+</head>
+
+<body>
+  <div class="auth-wrap">
+    <section class="auth-card">
+      <button class="close-x" hidden>&times;</button>
+      <h2 class="auth-title">כניסה למערכת</h2>
+      <p class="auth-desc">הכניסי פרטי משתמש. אפשר לעבור להרשמה או לאפס סיסמה.</p>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="email">אימייל</label>
+          <input id="email" type="email" autocomplete="email" required />
+        </div>
+
+        <div class="field">
+          <label for="password">סיסמה</label>
+          <input id="password" type="password" autocomplete="current-password" required />
+        </div>
+
+        <div class="actions">
+          <button id="loginBtn" type="submit" class="btn btn-primary">התחברות</button>
+          <!-- מעבר לדף הרשמה נפרד -->
+          <a class="btn btn-ghost" href="register.html">הרשמה</a>
+        </div>
+
+        <div class="helper-row">
+          <span id="forgotLink" class="link-muted" role="button" tabindex="0">שכחתי סיסמה</span>
+        </div>
+
+        <p id="err"></p>
+        <p id="ok"></p>
+      </form>
+    </section>
+  </div>
+
+  <!-- מודאל שכחתי סיסמה -->
+  <div id="resetBackdrop" class="modal-backdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+      <h3 id="resetTitle">איפוס סיסמה</h3>
+      <p class="auth-desc" style="margin:0 0 8px">הכניסי אימייל ונשלח קישור לאיפוס.</p>
+      <div class="row">
+        <label for="resetEmail">אימייל</label>
+        <input id="resetEmail" type="email" placeholder="name@example.com" />
+      </div>
+      <div id="resetErr" style="color:#b91c1c; min-height:1em;"></div>
+      <div id="resetOk" style="color:#166534; min-height:1em;"></div>
+      <div class="modal-actions">
+        <button id="resetSend" class="btn btn-primary">שליחת קישור</button>
+        <button id="resetClose" class="btn btn-light">סגירה</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- הדביקי כאן את ה-config של Firebase -->
+  <script>
+    // TODO: להחליף לערכים שלך
+    const firebaseConfig = {
+  apiKey: "AIzaSyDS-U0khcTGvyAtOXqAPfrjeR_Iwa2xYK8",
+  authDomain: "idit-72535.firebaseapp.com",
+  projectId: "idit-72535",
+  storageBucket: "idit-72535.firebasestorage.app",
+  messagingSenderId: "251736187707",
+  appId: "1:251736187707:web:6517ca11b4722e17844d1e",
+  measurementId: "G-GBVTBVZ1LE"
+};
+    firebase.initializeApp(firebaseConfig);
+  </script>
+
+  <script src="login.js"></script>
+</body>
+</html>
